@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>StudyCast — Learn by Listening</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#19263b;--line:#2b3a52;--text:#edf3ff;--muted:#a7b5ca;--accent:#8b7cff;--accent2:#42d6b4;--danger:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#111b2d 60%,#18243a);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+header{padding:22px 18px 12px;max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#4c9eff);display:grid;place-items:center;font-size:22px;font-weight:800}.brand h1{font-size:21px;margin:0}.brand small{color:var(--muted)}
+main{max-width:1050px;margin:auto;padding:10px 18px 38px}.hero{padding:22px 0 18px}.hero h2{font-size:clamp(25px,5vw,38px);line-height:1.15;margin:0 0 8px}.hero p{color:var(--muted);margin:0;max-width:680px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:0 14px 35px #0002}.card h3{margin:0 0 5px;font-size:18px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.upload{border:1.5px dashed #526581;border-radius:14px;padding:20px 14px;text-align:center;background:#ffffff05}.upload strong{display:block;margin:6px 0}.upload input{max-width:100%;color:var(--muted)}
+button,.btn{border:0;border-radius:11px;padding:11px 15px;background:var(--accent);color:white;font-weight:700;cursor:pointer;font-size:14px}.secondary{background:#293951;color:var(--text)}.green{background:var(--accent2);color:#09251f}.danger{background:#542d3a;color:#ffdce2}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.row>*{flex:0 0 auto}.row .grow{flex:1 1 160px}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input[type=text],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#0c1626;color:var(--text);padding:11px;font:inherit}textarea{min-height:190px;resize:vertical}
+.tabs{display:flex;gap:8px;margin:15px 0}.tab{background:#1a2940;color:var(--muted)}.tab.active{background:var(--accent);color:white}
+.player{margin-top:14px;padding:14px;border-radius:14px;background:#0c1626;border:1px solid var(--line)}.progress{height:6px;background:#28384f;border-radius:8px;margin:12px 0;overflow:hidden}.bar{height:100%;width:0;background:var(--accent2)}
+.status{color:var(--muted);font-size:13px;min-height:20px;margin-top:10px}.pill{font-size:11px;border:1px solid var(--line);padding:4px 8px;border-radius:20px;color:var(--muted)}
+.note{background:#182941;border-left:3px solid var(--accent2);padding:11px 13px;border-radius:8px;color:#d6e4f7;font-size:13px;margin-top:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px}
+.hidden{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header{padding-top:16px}.hero{padding-top:16px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">S</div><div><h1>StudyCast</h1><small>Turn study notes into listening experiences</small></div></div>
+ <span class="pill">Free local-first edition</span>
+</header>
+<main>
+ <section class="hero"><h2>Learn while you listen.</h2><p>Import your notes, listen to them as an audiobook, or turn them into a two-presenter study conversation.</p></section>
+ <div class="grid">
+  <section class="card">
+   <h3>① Add your study material</h3><p class="sub">Choose a PDF, Word document, text file, or paste your notes.</p>
+   <div class="upload"><div style="font-size:28px">📚</div><strong>Choose a document</strong><input id="file" type="file" accept=".pdf,.docx,.txt,.md,.html"></div>
+   <label for="docTitle">Document title</label><input id="docTitle" type="text" placeholder="e.g. Entrepreneurship Question 1">
+   <label for="sourceText">Document text</label><textarea id="sourceText" placeholder="Your extracted text will appear here. You can also paste your notes directly."></textarea>
+   <div class="row" style="margin-top:10px"><button id="clearBtn" class="secondary">Clear text</button><span id="wordCount" class="pill">0 words</span></div>
+   <div id="fileStatus" class="status">PDF and Word importing need an internet connection to load the document readers. Text you paste works offline.</div>
+  </section>
+  <section class="card">
+   <h3>② Choose your listening mode</h3><p class="sub">Both modes use the text in the document box.</p>
+   <label for="voiceEngine">Voice engine</label>
+   <select id="voiceEngine">
+    <option value="device">Device voices — available now</option>
+    <option value="online">ResponsiveVoice Online — connect account</option>
+    <option value="local">Free Local AI — Kokoro (download model once)</option>
+   </select>
+   <div id="onlineSetup" class="player hidden">
+    <strong>Connect ResponsiveVoice</strong>
+    <p class="sub">Create a free account with ResponsiveVoice, then paste your website API key here. The key identifies your registered site; do not enter an API secret.</p>
+    <label for="rvApiKey">ResponsiveVoice website API key</label>
+    <input id="rvApiKey" type="text" autocomplete="off" placeholder="Paste your website API key">
+    <div class="row" style="margin-top:10px"><button id="connectRv">Connect online voices</button><button id="disconnectRv" class="secondary">Disconnect</button></div>
+    <p class="sub" style="margin-top:10px">Online voices need internet. The provider may restrict keys to registered website origins, so a local file or some app wrappers may need to be tested from a hosted website address.</p>
+   </div>
+   <div class="note" id="engineStatus" role="status">Device Voices are ready. Choose Online AI or Free Local AI for podcast presenters. Free Local AI uses the Kokoro model, which must be downloaded the first time.</div>
+   <div id="voiceLibrary" class="player hidden">
+    <strong>Online voice library</strong>
+    <p class="sub">Browse the voices returned by the provider. The available list depends on your account, language catalogue and internet connection.</p>
+    <div class="grid" style="gap:10px">
+     <div><label for="voiceSearch">Search voices</label><input id="voiceSearch" type="text" placeholder="Search name or language"></div>
+     <div><label for="voiceGender">Voice type</label><select id="voiceGender"><option value="all">All voices</option><option value="f">Female</option><option value="m">Male</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="refreshVoices" class="secondary">↻ Refresh voice list</button><span id="voiceCount" class="pill">Not connected</span></div>
+    <p class="sub" style="margin:10px 0 0">Choose the audiobook voice below, or choose separate voices for Presenter 1 and Presenter 2 in podcast mode. Use the preview buttons to hear a sample.</p>
+   </div>
+   <div id="localSetup" class="player hidden">
+    <strong>Free Local AI voice library</strong>
+    <p class="sub">Kokoro neural voices run on this device in your browser. The first setup downloads the model (about 90–100 MB, depending on the selected quantized file). Keep this page open and use a stable connection. Speech generation then runs locally. Browser caching/offline retention depends on your browser and app wrapper.</p>
+    <div class="row"><button id="loadLocalModel">Load free local voice model</button><span id="localModelState" class="pill">Not loaded</span></div>
+    <p class="sub" style="margin-top:10px">Includes a range of American and British English voices. Model loading can take several minutes and uses substantial memory. If loading fails, StudyCast will show which step failed so we can diagnose the connection or browser restriction.</p>
+   </div>
+   <div class="tabs"><button class="tab active" id="readerTab">📖 Audiobook</button><button class="tab" id="podcastTab">🎙️ AI-style podcast</button></div>
+   <div id="readerPanel">
+    <p class="sub">Read the document aloud using a voice installed in your browser or device.</p>
+    <label for="voice">Audiobook voice</label><select id="voice"><option value="">Default device voice</option></select>
+    <div class="row" style="margin:8px 0 12px"><button id="previewReaderVoice" class="secondary">▶ Preview selected voice</button></div>
+    <div class="row"><button id="speakBtn">▶ Read aloud</button><button id="pauseBtn" class="secondary">Ⅱ Pause</button><button id="resumeBtn" class="secondary">▶ Resume</button><button id="stopBtn" class="danger">■ Stop</button></div>
+    <label for="rate">Speaking speed</label><input id="rate" type="range" min="0.7" max="1.5" step="0.1" value="1" style="width:100%">
+    <div class="player"><strong id="playState">Ready to listen</strong><div class="progress"><div class="bar" id="bar"></div></div><small class="sub">Your browser's speech engine reads the text. Keep this page open while listening.</small></div>
+   </div>
+   <div id="podcastPanel" class="hidden">
+    <p class="sub">Create a two-presenter discussion script from your notes. This starter version uses local templates, not a paid AI service.</p>
+    <label for="topic">Podcast title / topic</label><input id="topic" type="text" placeholder="e.g. Understanding business opportunities">
+    <label for="style">Conversation style</label><select id="style"><option value="friendly">Friendly and clear</option><option value="exam">Exam revision</option><option value="deep">Detailed explanation</option></select>
+    <button id="makePodcast" class="green" style="margin-top:12px">Generate podcast script</button>
+    <label for="podcastText">Generated conversation</label><textarea id="podcastText" placeholder="Your two-presenter script will appear here." style="min-height:230px"></textarea>
+    <div class="grid" style="gap:10px">
+     <div><label for="voice1">Presenter 1 online AI voice</label><select id="voice1"><option value="">Connect online voices first</option></select><button id="previewVoice1" class="secondary" style="margin-top:7px">▶ Preview Presenter 1</button></div>
+     <div><label for="voice2">Presenter 2 online AI voice</label><select id="voice2"><option value="">Connect online voices first</option></select><button id="previewVoice2" class="secondary" style="margin-top:7px">▶ Preview Presenter 2</button></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="podcastSpeak">▶ Play conversation</button><button id="podcastPause" class="secondary">Ⅱ Pause</button><button id="podcastResume" class="secondary">▶ Resume</button><button id="podcastStop" class="danger">■ Stop</button><button id="downloadScript" class="secondary">↓ Download script</button></div>
+    <div class="player"><strong id="speakerDisplay">Ready to listen</strong><div class="progress"><div class="bar" id="podcastBar"></div></div></div>
+    <div class="note">Presenter labels are not spoken. Each presenter uses the voice selected above. If your phone has only one installed voice, both presenters may sound alike; install another system voice or choose another browser voice to distinguish them. The script generator organizes your notes using a dialogue template; it is not yet a fully generative AI discussion. Choose Online AI or Free Local AI for the two presenter voices; device voices are not used for podcast presenters.</div>
+   </div>
+  </section>
+ </div>
+ <section class="card" style="margin-top:16px">
+  <h3>③ Save your work</h3><p class="sub">Download the generated podcast script as a text file, or keep your original document on your device.</p>
+  <div class="row"><button id="downloadText" class="secondary">↓ Download extracted text</button><button id="saveProject" class="secondary">↓ Save StudyCast project</button></div>
+  <div class="note"><b>About audio export:</b> This HTML starter can speak aloud, but standard browser speech synthesis does not provide a reliable way to record its voice as an MP3. Exporting MP3/WAV requires an audio engine that exposes audio data or a native recording component. We can add that in a later build.</div>
+  <div id="appStatus" class="status" aria-live="polite"></div>
+ </section>
+</main>
+<footer>StudyCast • Browser edition. Your document text stays in this browser page. Online voices require a provider account and internet. Free Local AI uses a downloadable Kokoro model and runs speech generation on your device after loading; first-time model download requires internet.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let voices=[],utterance=null,activeMode='reader',podcastChunks=[];
+function status(msg){$('appStatus').textContent=msg}
+function countWords(){const n=$('sourceText').value.trim().split(/\s+/).filter(Boolean).length;$('wordCount').textContent=n+' words'}
+$('sourceText').addEventListener('input',countWords);
+$('clearBtn').onclick=()=>{$('sourceText').value='';countWords();$('fileStatus').textContent='Text cleared.'};
+let rvReady=false, rvVoices=[];
+const localVoiceList=[['af_heart','American English · Female'],['af_alloy','American English · Female'],['af_aoede','American English · Female'],['af_bella','American English · Female'],['af_jessica','American English · Female'],['af_kore','American English · Female'],['af_nicole','American English · Female'],['af_nova','American English · Female'],['af_river','American English · Female'],['af_sarah','American English · Female'],['af_sky','American English · Female'],['am_adam','American English · Male'],['am_echo','American English · Male'],['am_eric','American English · Male'],['am_fenrir','American English · Male'],['am_liam','American English · Male'],['am_michael','American English · Male'],['am_onyx','American English · Male'],['am_puck','American English · Male'],['am_santa','American English · Male'],['bf_alice','British English · Female'],['bf_emma','British English · Female'],['bf_isabella','British English · Female'],['bf_lily','British English · Female'],['bm_daniel','British English · Male'],['bm_fable','British English · Male'],['bm_george','British English · Male'],['bm_lewis','British English · Male']];
+let localTts=null,localLoading=false,localAudio=null,localObjectUrl=null,localPodcastRun=0;
+function visibleOnlineVoices(){const q=($('voiceSearch')?.value||'').trim().toLowerCase();const g=$('voiceGender')?.value||'all';return rvVoices.filter(v=>{const searchable=(v.name+' '+(v.lang||'')+' '+(v.gender||'')).toLowerCase();const gender=(v.gender||'').toLowerCase();return (!q||searchable.includes(q))&&(g==='all'||gender===g||(g==='f'&&gender==='female')||(g==='m'&&gender==='male'))})}
+function fillDeviceSelect(sel,preferred){sel.innerHTML='<option value="">Default device voice</option>';voices.forEach((v,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=v.name+' ('+v.lang+')';sel.appendChild(o)});if(preferred!==undefined)sel.value=preferred}
+function fillOnlineSelect(sel,preferred){const list=visibleOnlineVoices();sel.innerHTML='';list.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' ('+(v.lang||'language not specified')+')'+(v.gender?' — '+v.gender:'');sel.appendChild(o)});if(preferred && list.some(v=>v.name===preferred))sel.value=preferred;else if(list.length)sel.value=list[0].name;else{const o=document.createElement('option');o.value='';o.textContent='No voices match this filter';sel.appendChild(o)}}
+function fillLocalSelect(sel,preferred){sel.innerHTML='';localVoiceList.forEach(([id,label])=>{const o=document.createElement('option');o.value=id;o.textContent=id.replaceAll('_',' ')+' — '+label;sel.appendChild(o)});sel.value=preferred&&localVoiceList.some(v=>v[0]===preferred)?preferred:(sel=== $('voice2')?'am_michael':'af_heart')}
+function refreshVoiceSelectors(){if($('voiceEngine').value==='online'&&rvReady){[$('voice'),$('voice1'),$('voice2')].forEach(sel=>fillOnlineSelect(sel,sel.value));$('voiceCount').textContent=visibleOnlineVoices().length+' of '+rvVoices.length+' voices shown';}else if($('voiceEngine').value==='local'){fillDeviceSelect($('voice'),$('voice').value);fillLocalSelect($('voice1'),$('voice1').value);fillLocalSelect($('voice2'),$('voice2').value);if($('voiceCount'))$('voiceCount').textContent=localVoiceList.length+' local neural voices';}else{fillDeviceSelect($('voice'),$('voice').value);[$('voice1'),$('voice2')].forEach(sel=>{sel.innerHTML='<option value="">Choose Online AI or Free Local AI</option>';});if($('voiceCount'))$('voiceCount').textContent='Online voices not connected';}}
+async function previewVoice(selectId){const sel=$(selectId);const sample='Hello, welcome to StudyCast. This is a short voice preview.';if(selectId!=='voice'&&$('voiceEngine').value==='local'){try{await ensureLocalModel();await playLocalText(sample,sel.value)}catch(e){$('engineStatus').textContent='Local AI preview failed: '+e.message;}return;}if(selectId!=='voice'&&!rvReady){$('engineStatus').textContent='Choose Online AI or Free Local AI and connect/load its voice engine to preview presenters.';return;}if($('voiceEngine').value==='online'&&rvReady){try{window.responsiveVoice.cancel();window.responsiveVoice.speak(sample,sel.value||undefined,{rate:1});}catch(e){$('engineStatus').textContent='Voice preview failed: '+e.message;}return;}if(selectId!=='voice')return;if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sample);const v=sel.value===''?null:voices[Number(sel.value)];if(v)u.voice=v;speechSynthesis.speak(u)}
+$('voiceSearch').addEventListener('input',refreshVoiceSelectors);$('voiceGender').addEventListener('change',refreshVoiceSelectors);
+$('refreshVoices').onclick=()=>{if(!rvReady){$('engineStatus').textContent='Connect ResponsiveVoice first to load its online voice catalogue.';return}try{rvVoices=window.responsiveVoice.getVoices()||[];refreshVoiceSelectors();$('engineStatus').textContent='Voice catalogue refreshed. '+rvVoices.length+' voices returned by the provider.';}catch(e){$('engineStatus').textContent='Could not refresh voices: '+e.message;}};
+$('previewReaderVoice').onclick=()=>previewVoice('voice');$('previewVoice1').onclick=()=>previewVoice('voice1');$('previewVoice2').onclick=()=>previewVoice('voice2');
+function loadVoices(){if(!('speechSynthesis'in window))return;voices=speechSynthesis.getVoices();refreshVoiceSelectors()}
+if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else{$('fileStatus').textContent='Device speech synthesis is not supported in this browser.'}
+function loadResponsiveVoiceScript(){return new Promise((resolve,reject)=>{if(window.responsiveVoice){resolve();return}const sc=document.createElement('script');sc.src='https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Could not load ResponsiveVoice SDK. Check your internet connection.'));document.head.appendChild(sc)})}
+$('connectRv').onclick=async()=>{const key=$('rvApiKey').value.trim();if(!key){$('engineStatus').textContent='Enter your ResponsiveVoice website API key first.';return}const btn=$('connectRv');btn.disabled=true;btn.textContent='Connecting…';try{await loadResponsiveVoiceScript();await Promise.resolve(window.responsiveVoice.init({apiKey:key}));rvVoices=window.responsiveVoice.getVoices()||[];if(!rvVoices.length)throw new Error('The provider returned no available voices. Check your key and registered website origin.');rvReady=true;$('voiceEngine').value='online';$('voiceLibrary').classList.remove('hidden');refreshVoiceSelectors();$('engineStatus').textContent='ResponsiveVoice is connected. Choose from the available online catalogue below. Internet is required for hosted voices.';status('ResponsiveVoice connected. '+rvVoices.length+' voices loaded.');}catch(err){rvReady=false;$('voiceEngine').value='device';refreshVoiceSelectors();$('engineStatus').textContent='Could not connect: '+err.message+' Switched back to Device Voices.';status('Online voice connection failed; using Device Voices.');}finally{btn.disabled=false;btn.textContent='Connect online voices'}};
+$('disconnectRv').onclick=()=>{if(window.responsiveVoice)window.responsiveVoice.cancel();rvReady=false;$('voiceEngine').value='device';refreshVoiceSelectors();$('engineStatus').textContent='Disconnected. Device Voices are active.'};
+function setEngine(value){
+ if(value==='online'){$('onlineSetup').classList.remove('hidden');$('localSetup').classList.add('hidden');if(!rvReady){$('voiceEngine').value='device';$('engineStatus').textContent='Connect ResponsiveVoice using your website API key first. Device Voices remain active until connection succeeds.';return}$('voiceLibrary').classList.remove('hidden');refreshVoiceSelectors();$('engineStatus').textContent='ResponsiveVoice online voices are active. Internet is required.';return;}
+ $('onlineSetup').classList.add('hidden');$('voiceLibrary').classList.add('hidden');
+ if(value==='local'){$('localSetup').classList.remove('hidden');refreshVoiceSelectors();$('engineStatus').textContent=localTts?'Free Local AI is ready. Speech is generated on this device.':'Choose Load free local voice model. First-time setup downloads the model; speech generation then runs locally.';return;}
+ $('localSetup').classList.add('hidden');refreshVoiceSelectors();$('engineStatus').textContent='Device Voices are active for audiobook playback. Podcast presenters require Online AI or Free Local AI.';
+}
+async function importKokoroLibrary(){
+ const sources=[
+  'https://esm.sh/kokoro-js@1.2.1?bundle&target=es2022',
+  'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm'
+ ];
+ let lastError;
+ for(const src of sources){
+  try{$('engineStatus').textContent='Loading the local speech engine from '+new URL(src).hostname+'…';const mod=await import(src);if(!mod||!mod.KokoroTTS)throw new Error('The speech library loaded but did not provide KokoroTTS.');return mod;}
+  catch(err){lastError=err;}
+ }
+ throw new Error('Could not load the Kokoro speech library from either CDN. '+(lastError?.message||'Network or browser module restriction.'));
+}
+function explainLocalLoadError(err){
+ const m=String(err?.message||err||'Unknown error');
+ if(/failed to fetch|networkerror|fetch failed|load failed/i.test(m))return 'A download request was blocked or interrupted. Check that Chrome has internet access, turn off data-saving/VPN filtering temporarily if enabled, and retry on a stable Wi-Fi connection. If you opened this as file:// or inside an HTML-to-APK WebView, that app may block cross-origin model downloads; test the HTML in Chrome first.';
+ if(/memory|allocation|out of memory|wasm/i.test(m))return 'Your browser or device ran out of memory while preparing the model. Close other tabs/apps and retry in Chrome on a device with more free memory.';
+ if(/unsupported|not supported/i.test(m))return 'This browser does not support a required feature. Try the latest Chrome or Edge.';
+ return m;
+}
+async function ensureLocalModel(){
+ if(localTts)return localTts;if(localLoading){while(localLoading)await new Promise(r=>setTimeout(r,250));if(localTts)return localTts;throw new Error('Model loading did not complete. Please retry.');}
+ localLoading=true;$('loadLocalModel').disabled=true;$('loadLocalModel').textContent='Loading model…';$('localModelState').textContent='Starting';$('engineStatus').textContent='Preparing the Kokoro local speech engine. Keep StudyCast open; first-time setup may download around 90–100 MB.';
+ try{
+  const mod=await importKokoroLibrary();
+  const KokoroTTS=mod.KokoroTTS;
+  if(typeof KokoroTTS?.from_pretrained!=='function')throw new Error('The downloaded speech library is missing its model loader.');
+  $('localModelState').textContent='Downloading model';
+  localTts=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{
+   dtype:'q8',device:'wasm',
+   progress_callback:(progress)=>{
+    if(!progress)return;
+    const name=progress.file||progress.name||'model files';
+    if(typeof progress.progress==='number'){$('localModelState').textContent=Math.round(progress.progress)+'%';$('engineStatus').textContent='Downloading '+name+': '+Math.round(progress.progress)+'%. Keep StudyCast open.';}
+    else $('engineStatus').textContent='Downloading/preparing '+name+'…';
+   }
+  });
+  $('localModelState').textContent='Ready';$('engineStatus').textContent='Free Local AI is ready. Choose different voices for Presenter 1 and Presenter 2.';$('loadLocalModel').textContent='Local model loaded';status('Kokoro local AI model loaded successfully.');return localTts;
+ }catch(e){localTts=null;$('localModelState').textContent='Load failed';$('loadLocalModel').textContent='Retry loading model';const detail=explainLocalLoadError(e);$('engineStatus').textContent='Could not load the Free Local AI model. '+detail+' Technical detail: '+String(e?.message||e);status('Free Local AI setup failed. Check the message above and retry.');throw e;}
+ finally{localLoading=false;$('loadLocalModel').disabled=false;}
+}
+$('loadLocalModel').onclick=()=>ensureLocalModel().catch(()=>{});
+function wavBlobFromFloat32(samples,sampleRate){const n=samples.length,buffer=new ArrayBuffer(44+n*2),view=new DataView(buffer);const write=(o,t)=>{for(let i=0;i<t.length;i++)view.setUint8(o+i,t.charCodeAt(i));};write(0,'RIFF');view.setUint32(4,36+n*2,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,n*2,true);for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,samples[i]));view.setInt16(44+i*2,v<0?v*32768:v*32767,true);}return new Blob([buffer],{type:'audio/wav'});}
+async function playLocalText(text,voice){await ensureLocalModel();if(localAudio){localAudio.pause();localAudio=null;}if(localObjectUrl)URL.revokeObjectURL(localObjectUrl);const generated=await localTts.generate(text,{voice:voice||'af_heart'});const blob=wavBlobFromFloat32(generated.data,generated.sampling_rate);localObjectUrl=URL.createObjectURL(blob);localAudio=new Audio(localObjectUrl);await localAudio.play();return localAudio;}
+function stopLocalAudio(){localPodcastRun++;if(localAudio){localAudio.pause();localAudio.currentTime=0;localAudio=null;}if(localObjectUrl){URL.revokeObjectURL(localObjectUrl);localObjectUrl=null;}}
+$('voiceEngine').addEventListener('change',e=>setEngine(e.target.value));
+function stopSpeech(){stopLocalAudio();if('speechSynthesis'in window)speechSynthesis.cancel();if(window.responsiveVoice)window.responsiveVoice.cancel();$('playState').textContent='Stopped';$('bar').style.width='0%'}
+function speakText(text,voiceIndex){if(!text.trim()){alert('Please add or upload some text first.');return}if($('voiceEngine').value==='online'&&rvReady){stopSpeech();const chunks=text.match(/[\s\S]{1,2500}(?:\s|$)/g)||[text];let idx=0;const run=Date.now();function next(){if(idx>=chunks.length){$('playState').textContent='Finished';$('bar').style.width='100%';return}const current=idx;$('playState').textContent='Playing online section '+(idx+1)+' of '+chunks.length;try{window.responsiveVoice.speak(chunks[idx],voiceIndex||undefined,{rate:Number($('rate').value),onend:()=>{if(current!==idx)return;idx++;$('bar').style.width=(idx/chunks.length*100)+'%';next()},onerror:()=>{if(current===idx){$('engineStatus').textContent='Online playback failed. Switched to Device Voices.';$('voiceEngine').value='device';refreshVoiceSelectors();speakText(text,$('voice').value)}}})}catch(e){$('engineStatus').textContent='Online playback failed. Switched to Device Voices.';$('voiceEngine').value='device';refreshVoiceSelectors();speakText(text,$('voice').value)}}next();return}if(!('speechSynthesis'in window)){alert('Speech synthesis is not supported in this browser.');return}stopSpeech();let chunks=text.match(/[\s\S]{1,2500}(?:\s|$)/g)||[text];let idx=0;const total=chunks.length;function next(){if(idx>=total){$('playState').textContent='Finished';$('bar').style.width='100%';return}utterance=new SpeechSynthesisUtterance(chunks[idx]);const vi=voiceIndex===''?null:voices[Number(voiceIndex)];if(vi)utterance.voice=vi;utterance.rate=Number($('rate').value);utterance.onend=()=>{idx++;$('bar').style.width=(idx/total*100)+'%';next()};utterance.onerror=e=>{$('playState').textContent='Speech stopped: '+e.error};$('playState').textContent='Playing section '+(idx+1)+' of '+total;speechSynthesis.speak(utterance)}next()}
+$('speakBtn').onclick=()=>speakText($('sourceText').value,$('voice').value);
+$('pauseBtn').onclick=()=>{if($('voiceEngine').value==='online'&&rvReady)window.responsiveVoice.pause();else if('speechSynthesis'in window)speechSynthesis.pause();$('playState').textContent='Paused'};
+$('resumeBtn').onclick=()=>{if($('voiceEngine').value==='online'&&rvReady)window.responsiveVoice.resume();else if('speechSynthesis'in window)speechSynthesis.resume();$('playState').textContent='Playing'};
+$('stopBtn').onclick=stopSpeech;
+$('readerTab').onclick=()=>{activeMode='reader';$('readerTab').classList.add('active');$('podcastTab').classList.remove('active');$('readerPanel').classList.remove('hidden');$('podcastPanel').classList.add('hidden')};
+$('podcastTab').onclick=()=>{activeMode='podcast';$('podcastTab').classList.add('active');$('readerTab').classList.remove('active');$('podcastPanel').classList.remove('hidden');$('readerPanel').classList.add('hidden')};
+function sentences(text){
+  const clean=text.replace(/\s+/g,' ').trim();
+  if(!clean) return [];
+  const chunks=clean.match(/[^.!?]+[.!?]?/g)||[clean];
+  return chunks.map(s=>s.trim()).filter(Boolean);
+}
+function makeScript(){const text=$('sourceText').value.trim();if(!text){alert('Upload or paste your notes first.');return}const parts=sentences(text);if(!parts.length){alert('Please provide a little more text.');return}const title=$('topic').value.trim()||$('docTitle').value.trim()||'Today’s study topic';const style=$('style').value;let out=`STUDYCAST — ${title}\nTwo-presenter study conversation\n\nPRESENTER 1: Welcome to StudyCast. Today we are learning about ${title}. We will explain the key ideas in a clear and practical way.\n\nPRESENTER 2: Great. Let’s take the material step by step. The first important point is this: ${parts[0]}\n\n`;parts.slice(1).forEach((s,i)=>{if(style==='exam'){out+=`PRESENTER 1: Here is another point to remember for revision. ${s}\nPRESENTER 2: In simple terms, that means we should understand this idea and be able to explain it in our own words.\n\n`}else if(style==='deep'){out+=`PRESENTER 1: Let’s examine the next point carefully. ${s}\nPRESENTER 2: This matters because it adds to the explanation. Think about how it connects with the previous point, and consider a practical example from everyday life.\n\n`}else{out+=`PRESENTER 1: Let’s move to the next idea. ${s}\nPRESENTER 2: That is a useful point. The key is to understand what it means and how it applies in practice.\n\n`}});out+=`PRESENTER 1: Let’s recap. We have covered the main points from the supplied study material.\n\nPRESENTER 2: For revision, pause after listening and try to explain the key ideas without looking at your notes. Thank you for listening to StudyCast.\n`; $('podcastText').value=out;status('Podcast script generated from '+parts.length+' text sections.')}
+$('makePodcast').onclick=makeScript;
+function parsePodcastLines(raw){
+  return raw.split(/\r?\n/).map(line=>{
+    const m=line.match(/^\s*(PRESENTER\s*[12])\s*:\s*(.*)$/i);
+    return m ? {speaker:m[1].toUpperCase().replace(/\s+/g,' '), text:m[2].trim()} : null;
+  }).filter(x=>x && x.text);
+}
+function fillPresenterVoices(){refreshVoiceSelectors()}
+let podcastLines=[], podcastIndex=0, podcastRunId=0;
+function playPodcast(){
+ const lines=parsePodcastLines($('podcastText').value);if(!lines.length){alert('Generate a podcast script first, or enter lines beginning PRESENTER 1: and PRESENTER 2:.');return}
+ const engine=$('voiceEngine').value;if(engine==='local'){stopLocalAudio();const run=++localPodcastRun;let i=0;$('speakerDisplay').textContent='Preparing Free Local AI…';(async()=>{try{await ensureLocalModel();while(i<lines.length&&run===localPodcastRun){const item=lines[i];const v=item.speaker==='PRESENTER 1'?$('voice1').value:$('voice2').value;$('speakerDisplay').textContent=item.speaker+' is generating speech locally';$('podcastBar').style.width=(i/lines.length*100)+'%';const generated=await localTts.generate(item.text,{voice:v||'af_heart'});if(run!==localPodcastRun)return;const blob=wavBlobFromFloat32(generated.data,generated.sampling_rate);if(localObjectUrl)URL.revokeObjectURL(localObjectUrl);localObjectUrl=URL.createObjectURL(blob);localAudio=new Audio(localObjectUrl);await new Promise((resolve,reject)=>{localAudio.onended=resolve;localAudio.onerror=()=>reject(new Error('Could not play generated audio.'));localAudio.play().catch(reject)});i++;}if(run===localPodcastRun){$('speakerDisplay').textContent='Conversation finished';$('podcastBar').style.width='100%';}}catch(e){if(run===localPodcastRun){$('speakerDisplay').textContent='Local AI playback failed';$('engineStatus').textContent='Local AI error: '+e.message;}}})();return;}
+ const online=engine==='online'&&rvReady;if(!online){alert('Choose Online AI or Free Local AI for podcast presenters. Device voices are not used for presenters.');$('engineStatus').textContent='Select and set up an AI presenter engine first.';return}
+ if(window.responsiveVoice)window.responsiveVoice.cancel();podcastLines=lines;podcastIndex=0;const run=++podcastRunId;
+ function next(){if(run!==podcastRunId)return;if(podcastIndex>=podcastLines.length){$('speakerDisplay').textContent='Conversation finished';$('podcastBar').style.width='100%';return}
+ const item=podcastLines[podcastIndex];const voiceIndex=item.speaker==='PRESENTER 1'?$('voice1').value:$('voice2').value;$('speakerDisplay').textContent=item.speaker+' is speaking';$('podcastBar').style.width=(podcastIndex/podcastLines.length*100)+'%';
+ const done=()=>{if(run!==podcastRunId)return;podcastIndex++;next()};
+ try{window.responsiveVoice.speak(item.text,voiceIndex||undefined,{rate:Number($('rate').value),onend:done,onerror:()=>{if(run===podcastRunId){$('engineStatus').textContent='Online presenter playback failed. Check your connection and provider setup, then try again.';$('speakerDisplay').textContent='Online voice playback failed.';}}});}catch(e){$('engineStatus').textContent='Online presenter playback failed: '+e.message;$('speakerDisplay').textContent='Online voice playback failed.';}
+ }next();
+}
+$('podcastSpeak').onclick=playPodcast;
+$('podcastPause').onclick=()=>{if($('voiceEngine').value==='local'&&localAudio)localAudio.pause();else if(rvReady&&window.responsiveVoice)window.responsiveVoice.pause();$('speakerDisplay').textContent='Paused'};
+$('podcastResume').onclick=()=>{if($('voiceEngine').value==='local'&&localAudio)localAudio.play();else if(rvReady&&window.responsiveVoice)window.responsiveVoice.resume();$('speakerDisplay').textContent='Playing'};
+$('podcastStop').onclick=()=>{podcastRunId++;stopLocalAudio();if(window.responsiveVoice)window.responsiveVoice.cancel();$('speakerDisplay').textContent='Stopped';$('podcastBar').style.width='0%'};
+$('downloadScript').onclick=()=>{if(!$('podcastText').value.trim()){alert('Generate a script first.');return}download('StudyCast-podcast-script.txt',$('podcastText').value)};
+$('downloadText').onclick=()=>{if(!$('sourceText').value.trim()){alert('There is no text to download.');return}download('StudyCast-notes.txt',$('sourceText').value)};
+$('saveProject').onclick=()=>{const data={title:$('docTitle').value,text:$('sourceText').value,topic:$('topic').value,podcast:$('podcastText').value,voiceEngine:$('voiceEngine').value,audiobookVoice:$('voice').value,presenter1Voice:$('voice1').value,presenter2Voice:$('voice2').value};download('StudyCast-project.json',JSON.stringify(data,null,2),'application/json')};
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('docTitle').value=f.name.replace(/\.[^.]+$/,'');$('fileStatus').textContent='Reading '+f.name+'…';try{let text='';const ext=f.name.split('.').pop().toLowerCase();if(ext==='txt'||ext==='md'||ext==='html'){text=await f.text();if(ext==='html'){const d=new DOMParser().parseFromString(text,'text/html');text=d.body.innerText}}else if(ext==='docx'){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js');const ab=await f.arrayBuffer();const r=await mammoth.extractRawText({arrayBuffer:ab});text=r.value}else if(ext==='pdf'){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const data=await f.arrayBuffer();const pdf=await pdfjsLib.getDocument({data}).promise;for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const c=await page.getTextContent();text+=c.items.map(x=>x.str).join(' ')+'\n\n'}}else throw new Error('Unsupported file type.');$('sourceText').value=text;countWords();$('fileStatus').textContent='Imported '+f.name+' successfully.'}catch(err){$('fileStatus').textContent='Could not import file: '+err.message+' You can still copy and paste its text into the box.'}});
+function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Could not load document reader. Check your internet connection.'));document.head.appendChild(s)})}
+</script>
+</body></html>
